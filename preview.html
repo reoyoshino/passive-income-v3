@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passive Income Roadmap - 新功能预览</title>
+  <style>
+    :root {
+      --bg-primary: #0d0d1a;
+      --bg-secondary: #1a1a2e;
+      --text: #eaeaea;
+      --text-secondary: #aaa;
+      --gold: #e8b84b;
+      --green: #4ecca3;
+      --border: rgba(255,255,255,0.1);
+      --card-bg: rgba(255,255,255,0.03);
+      --card-hover: rgba(255,255,255,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'PingFang SC', 'Noto Sans SC', sans-serif;
+      background: linear-gradient(135deg, var(--bg-primary), var(--bg-secondary));
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1 { color: var(--gold); text-align: center; margin-bottom: 10px; }
+    .subtitle { text-align: center; color: var(--text-secondary); margin-bottom: 40px; }
+    
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .card h2 { color: var(--gold); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    
+    /* 数据管理 */
+    .data-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .btn {
+      padding: 12px 24px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+    .btn-primary { background: var(--gold); color: #1a1a2e; }
+    .btn-primary:hover { background: #f5c95a; transform: translateY(-2px); }
+    .btn-secondary { background: rgba(255,255,255,0.1); color: var(--text); }
+    .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+    .btn-danger { background: #e74c3c; color: white; }
+    .btn-danger:hover { background: #c0392b; }
+    
+    .data-info {
+      background: rgba(0,0,0,0.2);
+      padding: 16px;
+      border-radius: 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .data-info p { font-size: 14px; color: var(--text-secondary); }
+    .highlight { color: var(--gold); font-weight: bold; }
+    
+    /* 股票搜索 */
+    .search-box { display: flex; gap: 12px; margin-bottom: 16px; }
+    .input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.2);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .input:focus { outline: none; border-color: var(--gold); }
+    
+    /* 股票结果 */
+    .stock-result {
+      background: linear-gradient(135deg, rgba(232,184,75,0.1), rgba(78,204,163,0.05));
+      border: 1px solid rgba(232,184,75,0.3);
+    }
+    .stock-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .stock-header h3 { display: flex; align-items: center; gap: 8px; }
+    .stock-code-tag { 
+      font-size: 12px; 
+      color: var(--text-secondary); 
+      background: rgba(255,255,255,0.1); 
+      padding: 2px 8px; 
+      border-radius: 4px; 
+    }
+    .stock-type-tag { font-size: 11px; padding: 2px 6px; border-radius: 4px; }
+    .stock-type-tag.sh { background: rgba(231,76,60,0.2); color: #e74c3c; }
+    .stock-type-tag.sz { background: rgba(46,204,113,0.2); color: #2ecc71; }
+    
+    .stock-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .info-item { text-align: center; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px; }
+    .info-label { display: block; color: var(--text-secondary); font-size: 12px; margin-bottom: 4px; }
+    .info-value { display: block; font-size: 18px; font-weight: bold; }
+    .info-value.price { font-size: 32px; }
+    .info-value.up { color: #e74c3c; }
+    .info-value.down { color: #2ecc71; }
+    
+    .stock-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 12px;
+      background: rgba(0,0,0,0.1);
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .detail-item { text-align: center; }
+    .detail-label { display: block; font-size: 11px; color: var(--text-secondary); }
+    .detail-value { display: block; font-size: 14px; font-weight: 500; }
+    
+    .stock-actions { display: flex; gap: 12px; }
+    .stock-actions .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    /* 自选股列表 */
+    .stock-list { display: flex; flex-direction: column; gap: 8px; }
+    .stock-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .stock-item:hover { background: rgba(255,255,255,0.08); }
+    .stock-main { flex: 1; }
+    .stock-name { font-weight: bold; }
+    .stock-code { color: var(--text-secondary); font-size: 12px; }
+    .stock-price { text-align: right; min-width: 80px; }
+    .stock-price .price { font-weight: bold; font-size: 16px; }
+    .stock-price .change { font-size: 12px; }
+    
+    /* 持仓 */
+    .portfolio-summary {
+      margin-top: 20px;
+      padding: 20px;
+      background: linear-gradient(135deg, rgba(232,184,75,0.1), rgba(78,204,163,0.05));
+      border: 1px solid rgba(232,184,75,0.2);
+      border-radius: 12px;
+    }
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-item:last-child { border-bottom: none; }
+    .summary-item.up .summary-value { color: #e74c3c; font-weight: bold; }
+    .summary-item.down .summary-value { color: #2ecc71; font-weight: bold; }
+    
+    /* CSV导出 */
+    .csv-demo { margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--gold); font-weight: 500; }
+    td { font-size: 13px; color: var(--text-secondary); }
+    
+    /* 成就系统 */
+    .achievements-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .achievement-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      opacity: 0.6;
+    }
+    .achievement-card.unlocked { opacity: 1; border-color: var(--gold); background: rgba(232,184,75,0.05); }
+    .achievement-icon { font-size: 28px; }
+    .achievement-info { flex: 1; }
+    .achievement-name { font-weight: 500; margin-bottom: 2px; }
+    .achievement-desc { font-size: 12px; color: var(--text-secondary); }
+    .achievement-badge { font-size: 18px; }
+    
+    /* 提示 */
+    .tip {
+      background: rgba(78,204,163,0.1);
+      border: 1px solid rgba(78,204,163,0.3);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--green);
+    }
+    
+    /* 模拟按钮效果 */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green);
+      color: #1a1a2e;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 500;
+      animation: slideUp 0.3s ease;
+      display: none;
+    }
+    .toast.show { display: block; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateX(-50%) translateY(20px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+    
+    @media (max-width: 768px) {
+      .search-box { flex-direction: column; }
+      .stock-detail-grid { grid-template-columns: repeat(2, 1fr); }
+      .data-info { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎯 Passive Income Roadmap v3</h1>
+    <p class="subtitle">新功能预览演示（静态HTML版本）</p>
+    
+    <!-- 数据管理 -->
+    <div class="card">
+      <h2>💾 数据管理</h2>
+      <div class="data-actions">
+        <button class="btn btn-primary" onclick="showToast('📤 数据导出成功！文件已下载')">
+          📤 导出数据
+        </button>
+        <button class="btn btn-secondary" onclick="showToast('📥 请选择要导入的JSON文件')">
+          📥 导入数据
+        </button>
+        <button class="btn btn-danger" onclick="showToast('⚠️ 此操作需输入确认密码', 'error')">
+          🗑️ 清空数据
+        </button>
+      </div>
+      <div class="data-info">
+        <p>📅 数据版本: <span class="highlight">4.0.0</span></p>
+        <p>💰 累计总收入: <span class="highlight">¥12,580</span></p>
+        <p>📊 学习进度: <span class="highlight">68%</span></p>
+      </div>
+      <div class="tip">💡 功能说明：导出/导入功能可实现数据备份和迁移，保护您的学习记录不丢失</div>
+    </div>
+    
+    <!-- 股票搜索 -->
+    <div class="card">
+      <h2>📈 A股股票分析</h2>
+      <div class="search-box">
+        <input type="text" class="input" placeholder="输入股票代码(如: 000001)或名称(如: 平安银行)" id="stockSearch">
+        <button class="btn btn-primary" onclick="searchStock()">搜索</button>
+      </div>
+      <div class="tip">💡 支持搜索：000001(平安银行)、600519(贵州茅台)、300750(宁德时代)、中国平安、招商银行等</div>
+      
+      <!-- 搜索结果 -->
+      <div class="stock-result" id="stockResult" style="display:none; margin-top: 20px;">
+        <div class="stock-header">
+          <h3>
+            📊 <span id="stockName">贵州茅台</span>
+            <span class="stock-code-tag" id="stockCode">600519</span>
+            <span class="stock-type-tag sh">上证</span>
+          </h3>
+        </div>
+        <div class="stock-info-grid">
+          <div class="info-item" style="grid-column: span 2;">
+            <span class="info-label">当前价格</span>
+            <span class="info-value price up" id="stockPrice">¥1,856.00</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">涨跌幅</span>
+            <span class="info-value up" id="stockChange">+2.35%</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">涨跌额</span>
+            <span class="info-value up" id="stockChangePrice">+42.55</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">成交量</span>
+            <span class="info-value">32.56万手</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">成交额</span>
+            <span class="info-value">59.82亿</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">市值</span>
+            <span class="info-value">2.33万亿</span>
+          </div>
+        </div>
+        <div class="stock-detail-grid">
+          <div class="detail-item">
+            <span class="detail-label">今开</span>
+            <span class="detail-value">1,820.00</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">昨收</span>
+            <span class="detail-value">1,813.45</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">最高</span>
+            <span class="detail-value" style="color:#e74c3c">1,868.00</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">最低</span>
+            <span class="detail-value" style="color:#2ecc71">1,815.00</span>
+          </div>
+        </div>
+        <div class="stock-actions">
+          <button class="btn btn-secondary" onclick="showToast('⭐ 已加入自选列表！')">⭐ 加入自选</button>
+          <button class="btn btn-primary" onclick="showToast('💼 打开添加持仓窗口')">💼 加入持仓</button>
+        </div>
+      </div>
+      
+      <!-- 自选股列表 -->
+      <h3 style="margin: 24px 0 12px; color: var(--gold);">⭐ 自选股列表</h3>
+      <div class="stock-list">
+        <div class="stock-item">
+          <div class="stock-main">
+            <div class="stock-name">贵州茅台</div>
+            <div class="stock-code">600519</div>
+          </div>
+          <div class="stock-price up">
+            <div class="price">¥1,856</div>
+            <div class="change">↑ 2.35%</div>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="showToast('🗑️ 已从自选移除')">🗑️</button>
+        </div>
+        <div class="stock-item">
+          <div class="stock-main">
+            <div class="stock-name">宁德时代</div>
+            <div class="stock-code">300750</div>
+          </div>
+          <div class="stock-price down">
+            <div class="price">¥178.50</div>
+            <div class="change">↓ 1.23%</div>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="showToast('🗑️ 已从自选移除')">🗑️</button>
+        </div>
+        <div class="stock-item">
+          <div class="stock-main">
+            <div class="stock-name">中国平安</div>
+            <div class="stock-code">601318</div>
+          </div>
+          <div class="stock-price up">
+            <div class="price">¥45.80</div>
+            <div class="change">↑ 0.88%</div>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="showToast('🗑️ 已从自选移除')">🗑️</button>
+        </div>
+      </div>
+      
+      <!-- 持仓汇总 -->
+      <div class="portfolio-summary">
+        <h3 style="color: var(--gold); margin-bottom: 12px;">💼 我的持仓</h3>
+        <div class="summary-item">
+          <span>贵州茅台 (100股)</span>
+          <span class="summary-value" style="color:#e74c3c">+¥4,250.00 (+2.35%)</span>
+        </div>
+        <div class="summary-item">
+          <span>宁德时代 (500股)</span>
+          <span class="summary-value" style="color:#2ecc71">-¥1,095.00 (-1.23%)</span>
+        </div>
+        <div class="summary-item up" style="margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--gold);">
+          <span>总持仓市值</span>
+          <span class="summary-value">¥274,850.00</span>
+        </div>
+        <div class="summary-item">
+          <span>总成本</span>
+          <span class="summary-value">¥271,695.00</span>
+        </div>
+        <div class="summary-item up">
+          <span>总盈亏</span>
+          <span class="summary-value">+¥3,155.00 (+1.16%)</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- CSV导出 -->
+    <div class="card">
+      <h2>📊 收入CSV导出</h2>
+      <button class="btn btn-secondary" onclick="showToast('📊 CSV导出成功！')">📊 导出CSV</button>
+      <div class="csv-demo">
+        <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 8px;">📄 导出后的CSV文件示例：</p>
+        <table>
+          <thead>
+            <tr>
+              <th>月份</th>
+              <th>股息/红利</th>
+              <th>债券/基金</th>
+              <th>数字产品</th>
+              <th>内容创作</th>
+              <th>总计</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>2026-03</td><td>500</td><td>200</td><td>800</td><td>1,200</td><td>2,700</td></tr>
+            <tr><td>2026-02</td><td>480</td><td>200</td><td>600</td><td>1,100</td><td>2,380</td></tr>
+            <tr><td>2026-01</td><td>520</td><td>200</td><td>500</td><td>950</td><td>2,170</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- 成就系统 -->
+    <div class="card">
+      <h2>🏆 成就系统</h2>
+      <div class="achievements-grid">
+        <div class="achievement-card unlocked">
+          <div class="achievement-icon">🔥</div>
+          <div class="achievement-info">
+            <div class="achievement-name">坚持不懈</div>
+            <div class="achievement-desc">连续打卡7天</div>
+          </div>
+          <div class="achievement-badge">✅</div>
+        </div>
+        <div class="achievement-card unlocked">
+          <div class="achievement-icon">💰</div>
+          <div class="achievement-info">
+            <div class="achievement-name">第一笔</div>
+            <div class="achievement-desc">记录第一笔被动收入</div>
+          </div>
+          <div class="achievement-badge">✅</div>
+        </div>
+        <div class="achievement-card unlocked">
+          <div class="achievement-icon">📚</div>
+          <div class="achievement-info">
+            <div class="achievement-name">技能达人</div>
+            <div class="achievement-desc">完成10个技能学习</div>
+          </div>
+          <div class="achievement-badge">✅</div>
+        </div>
+        <div class="achievement-card">
+          <div class="achievement-icon">🔒</div>
+          <div class="achievement-info">
+            <div class="achievement-name">月度之星</div>
+            <div class="achievement-desc">连续打卡30天</div>
+          </div>
+          <div class="achievement-badge"></div>
+        </div>
+        <div class="achievement-card">
+          <div class="achievement-icon">🔒</div>
+          <div class="achievement-info">
+            <div class="achievement-name">万元户</div>
+            <div class="achievement-desc">累计被动收入1万元</div>
+          </div>
+          <div class="achievement-badge"></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card" style="text-align: center; color: var(--text-secondary);">
+      <p>以上为新功能预览，实际效果以完整版为准</p>
+      <p style="margin-top: 8px;">📌 完整功能需要：重启电脑后运行 <code>npm run dev</code></p>
+    </div>
+  </div>
+  
+  <div class="toast" id="toast"></div>
+  
+  <script>
+    // 模拟股票数据
+    const stocks = {
+      '600519': { name: '贵州茅台', price: '1,856.00', change: '+2.35%', type: 'sh' },
+      '300750': { name: '宁德时代', price: '178.50', change: '-1.23%', type: 'sz' },
+      '601318': { name: '中国平安', price: '45.80', change: '+0.88%', type: 'sh' },
+      '000001': { name: '平安银行', price: '12.35', change: '+0.65%', type: 'sz' },
+      '600036': { name: '招商银行', price: '35.20', change: '-0.45%', type: 'sh' },
+    };
+    
+    const nameMap = {
+      '贵州茅台': '600519', '宁德时代': '300750', '中国平安': '601318',
+      '平安银行': '000001', '招商银行': '600036'
+    };
+    
+    function searchStock() {
+      const query = document.getElementById('stockSearch').value.trim();
+      if (!query) {
+        showToast('请输入股票代码或名称', 'error');
+        return;
+      }
+      
+      let code = query.match(/\d{6}/)?.[0];
+      let stock;
+      
+      if (code && stocks[code]) {
+        stock = stocks[code];
+      } else if (nameMap[query]) {
+        code = nameMap[query];
+        stock = stocks[code];
+      }
+      
+      if (stock) {
+        document.getElementById('stockName').textContent = stock.name;
+        document.getElementById('stockCode').textContent = code;
+        document.getElementById('stockPrice').textContent = '¥' + stock.price;
+        document.getElementById('stockChange').textContent = stock.change;
+        document.getElementById('stockResult').style.display = 'block';
+        showToast('✅ 搜索成功！');
+      } else {
+        showToast('未找到该股票，请检查代码', 'error');
+      }
+    }
+    
+    function showToast(message, type) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.style.background = type === 'error' ? '#e74c3c' : 'var(--green)';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+    
+    // 回车搜索
+    document.getElementById('stockSearch').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') searchStock();
+    });
+  </script>
+</body>
+</html>
